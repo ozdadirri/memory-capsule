@@ -1,0 +1,17 @@
+[project]
+name = "memory-capsule"
+version = "0.1.0"
+description = "Personal memory system built from Claude Code / Codex sessions"
+requires-python = ">=3.11"
+dependencies = ["click>=8.1", "neo4j>=5.25", "mcp>=1.2", "fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.scripts]
+capsule = "capsule.cli:main"
+capsule-mcp = "capsule.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["capsule*"]

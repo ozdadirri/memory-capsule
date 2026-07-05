@@ -1,0 +1,17 @@
+# environments / build
+.venv/
+__pycache__/
+*.egg-info/
+.DS_Store
+nohup.out
+
+# ALL personal data stays local: session transcripts, memory cards, digests,
+# catalog database, sync logs, supersedes review queue
+data/
+
+# local configuration (contains the Neo4j password and machine paths);
+# regenerate with `capsule init`
+capsule.toml
+
+# Claude Code local settings
+.claude/settings.local.json

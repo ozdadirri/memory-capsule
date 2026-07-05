@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Capsule</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23043873'/><text x='50' y='72' font-size='62' font-family='Inter,sans-serif' font-weight='800' fill='%23FFE492' text-anchor='middle'>M</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap bar">
+    <div class="logo"><span class="logomark">M</span>Memory<span>Capsule</span></div>
+    <nav id="nav">
+      <a href="#search" class="active">Search</a>
+      <a href="#focus">Focus</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#facts">Facts</a>
+      <a href="#chat">Chat</a>
+      <a href="#services">Services</a>
+    </nav>
+    <div class="stats-chip" id="stats-chip">…</div>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<template id="tpl-search">
+  <section class="hero">
+    <h1>Your whole history,<br><em>one search away</em>.</h1>
+    <p class="sub">Semantic + keyword search across every session and remembered fact.</p>
+    <form id="search-form" class="searchrow">
+      <input id="search-q" type="search" placeholder="have I solved this before?" autofocus>
+      <select id="search-project"><option value="">all projects</option></select>
+      <button class="btn" type="submit">Search</button>
+    </form>
+  </section>
+  <div id="search-results" class="cards"></div>
+</template>
+
+<template id="tpl-focus">
+  <section class="pagehead">
+    <h1>Project <em>focus</em></h1>
+    <select id="focus-project"></select>
+  </section>
+  <div id="focus-body"></div>
+</template>
+
+<template id="tpl-timeline">
+  <section class="pagehead">
+    <h1>Time<em>line</em></h1>
+    <div class="row">
+      <select id="tl-project"><option value="">all projects</option></select>
+      <input id="tl-from" type="date"><input id="tl-to" type="date">
+      <button class="btn" id="tl-go">Show</button>
+      <button class="btn ghost" id="tl-export">Export markdown</button>
+    </div>
+  </section>
+  <div id="tl-body" class="cards"></div>
+</template>
+
+<template id="tpl-facts">
+  <section class="pagehead">
+    <h1>Remembered <em>facts</em></h1>
+    <div class="row">
+      <input id="facts-topic" placeholder="filter by topic…">
+      <select id="facts-scope">
+        <option value="">any scope</option>
+        <option value="global">global</option>
+        <option value="project">project</option>
+      </select>
+      <button class="btn" id="facts-go">Filter</button>
+    </div>
+  </section>
+  <div id="facts-body" class="cards"></div>
+  <section id="supersedes-sec" class="hidden">
+    <h2>Supersedes review queue</h2>
+    <div id="supersedes-body" class="cards"></div>
+  </section>
+</template>
+
+<template id="tpl-chat">
+  <section class="pagehead">
+    <h1>Chat with your <em>memory</em></h1>
+  </section>
+  <div id="chat-log"></div>
+  <form id="chat-form" class="searchrow chatrow">
+    <input id="chat-q" placeholder="what did I decide about the database layer?">
+    <select id="chat-project"><option value="">all projects</option></select>
+    <button class="btn" type="submit">Ask</button>
+  </form>
+</template>
+
+<template id="tpl-services">
+  <section class="pagehead">
+    <h1>Service <em>status</em></h1>
+    <button class="btn ghost" id="svc-refresh">Refresh</button>
+  </section>
+  <div id="svc-body" class="cards"></div>
+</template>
+
+<div id="modal" class="modal hidden"><div class="modal-box">
+  <button class="modal-close" id="modal-close">Close</button>
+  <div id="modal-body"></div>
+</div></div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>
