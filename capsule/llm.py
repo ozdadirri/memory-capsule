@@ -15,12 +15,19 @@ class Ollama:
         self.base_url = models.base_url.rstrip("/")
         self.models = models
         self.timeout = timeout
+        self.api_key = models.resolved_api_key()
+
+    def _headers(self) -> dict:
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        return headers
 
     def _post(self, path: str, payload: dict) -> dict:
         req = urllib.request.Request(
             f"{self.base_url}{path}",
             data=json.dumps(payload).encode(),
-            headers={"Content-Type": "application/json"},
+            headers=self._headers(),
         )
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
@@ -29,8 +36,9 @@ class Ollama:
             raise OllamaError(f"Ollama unreachable at {self.base_url}: {e}") from e
 
     def available_models(self) -> list[str]:
+        req = urllib.request.Request(f"{self.base_url}/api/tags", headers=self._headers())
         try:
-            with urllib.request.urlopen(f"{self.base_url}/api/tags", timeout=10) as resp:
+            with urllib.request.urlopen(req, timeout=10) as resp:
                 data = json.loads(resp.read())
         except urllib.error.URLError as e:
             raise OllamaError(f"Ollama unreachable at {self.base_url}: {e}") from e
