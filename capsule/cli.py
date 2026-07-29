@@ -1,8 +1,8 @@
 import click
 
-from .config import Config, DEFAULT_CONFIG_TOML
-from . import ingest as ingest_mod
-from . import state
+from capsule.config import Config, DEFAULT_CONFIG_TOML
+from capsule import ingest as ingest_mod
+from capsule import state
 
 
 @click.group()

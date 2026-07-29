@@ -12,6 +12,23 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
+
+def _load_dotenv(path: Path = PROJECT_ROOT / ".env") -> None:
+    """Populate os.environ from a .env file, without overriding vars already set."""
+    if not path.is_file():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
+
+
+_load_dotenv()
+
 DEFAULT_CONFIG_TOML = """\
 # Memory Capsule configuration.
 
@@ -78,6 +95,20 @@ class ModelsConfig:
     reduce: str = "qwen3.6:27b"
     extract: str = "qwen3.6:27b"
     embed: str = "nomic-embed-text"
+    api_key: str = ""
+
+    def resolved_api_key(self) -> str:
+        return os.environ.get("LLM_API_KEY") or self.api_key
+
+    def apply_env(self) -> None:
+        """Env vars (from .env / shell) override capsule.toml for the shared LLM."""
+        self.base_url = os.environ.get("LLM_API_URL", self.base_url)
+        model = os.environ.get("LLM_MODEL")
+        if model:
+            self.map = model
+            self.reduce = model
+            self.extract = model
+        self.embed = os.environ.get("EMBED_MODEL", self.embed)
 
 
 @dataclass
@@ -88,6 +119,14 @@ class Neo4jConfig:
 
     def resolved_password(self) -> str:
         return os.environ.get("NEO4J_PASSWORD") or self.password
+
+    def apply_env(self) -> None:
+        uri = os.environ.get("NEO4J_URL", self.uri)
+        if uri.startswith("http://"):
+            uri = "bolt://" + uri[len("http://"):]
+        elif uri.startswith("https://"):
+            uri = "bolt+s://" + uri[len("https://"):]
+        self.uri = uri
 
 
 @dataclass
@@ -130,7 +169,10 @@ class Config:
     def load(cls, path: Path | None = None) -> "Config":
         cfg_file = path or cls.default_config_file()
         if not cfg_file.is_file():
-            return cls()
+            cfg = cls()
+            cfg.models.apply_env()
+            cfg.neo4j.apply_env()
+            return cfg
 
         with open(cfg_file, "rb") as f:
             raw = tomllib.load(f)
@@ -165,6 +207,7 @@ class Config:
             extract=m.get("extract", cfg.models.extract),
             embed=m.get("embed", cfg.models.embed),
         )
+        cfg.models.apply_env()
 
         n = raw.get("neo4j", {})
         cfg.neo4j = Neo4jConfig(
@@ -172,6 +215,7 @@ class Config:
             user=n.get("user", cfg.neo4j.user),
             password=n.get("password", ""),
         )
+        cfg.neo4j.apply_env()
 
         storage = raw.get("storage", {})
         if "data_dir" in storage:
